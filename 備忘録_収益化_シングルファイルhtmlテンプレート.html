@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>備忘録 × 収益化テンプレート</title>
+  <meta name="description" content="日々の備忘録を記事化して収益化につなげるためのシンプルなテンプレートです。" />
+  <!--
+    使い方メモ:
+    1) このファイルを保存してブラウザで開いてください。
+    2) 下の `posts` 配列に記事データを追加すると、自動で一覧・記事ページが生成されます。
+    3) AdSense等の広告コードは <div class="ad-slot"> の箇所に差し替えてください。
+    4) 配布資料のダウンロードはメール登録と組み合わせる想定です（現状はサンプル）
+    5) サーバーにアップする場合は /favicon.png や sitemap.xml を追加すると良いです。
+  -->
+  <style>
+    /* シンプルで読みやすいデザイン */
+    :root{--bg:#f7f8fa;--card:#ffffff;--muted:#6b7280;--accent:#0f62fe}
+    *{box-sizing:border-box}
+    body{font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif; margin:0; background:var(--bg); color:#111}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{font-weight:700;font-size:1.25rem}
+    nav{margin-left:auto}
+    nav a{margin-left:12px;color:var(--muted);text-decoration:none}
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:20px;margin-top:18px}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 2px 8px rgba(16,24,40,0.04)}
+    .post-title{font-size:1.15rem;margin:0 0 8px}
+    .meta{color:var(--muted);font-size:0.9rem;margin-bottom:12px}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{background:#eef2ff;padding:6px 8px;border-radius:8px;font-size:0.85rem;color:#1f2937}
+    .excerpt{color:#374151}
+    .sidebar .search input{width:100%;padding:8px;border-radius:8px;border:1px solid #e5e7eb}
+    .list{display:flex;flex-direction:column;gap:12px}
+    footer{margin-top:28px;text-align:center;color:var(--muted);font-size:0.9rem;padding:12px}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:white;text-decoration:none}
+    .ad-slot{background:#fff6e5;border:1px dashed #f59e0b;padding:12px;border-radius:8px;color:#7a4d00}
+    /* 記事ページ */
+    .article h2{margin-top:18px}
+    pre{background:#0b1220;color:#e6eef8;padding:12px;border-radius:8px;overflow:auto}
+    /* モバイル */
+    @media (max-width:880px){.layout{grid-template-columns:1fr}.sidebar{order:2}.container{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">備忘録 × 収益化</div>
+      <div class="desc" style="color:var(--muted)">日々のメモを価値に変えるテンプレート</div>
+      <nav>
+        <a href="#" id="nav-home">ホーム</a>
+        <a href="#" id="nav-about">このサイトについて</a>
+        <a href="#" id="nav-contact">お問い合わせ</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <main>
+        <div id="main-list" class="card">
+          <h3>最新の記事</h3>
+          <div id="posts" class="list"></div>
+        </div>
+
+        <!-- 記事表示領域（クリックでここに表示） -->
+        <div id="article-area" class="card" style="display:none;margin-top:18px"></div>
+      </main>
+
+      <aside class="sidebar">
+        <div class="card search">
+          <label><strong>検索</strong></label>
+          <input id="search" placeholder="キーワードで検索" />
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>カテゴリ</strong>
+          <div id="category-list" style="margin-top:8px;display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>おすすめツール</strong>
+          <div style="margin-top:8px">
+            <!-- ここにASPリンクや紹介文を入れる -->
+            <div class="ad-slot">広告枠（ここにAdSenseまたはアフィリエイトバナー）</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>メールで資料を配布</strong>
+          <p class="meta">無料チェックリストをメールで配布します（サンプル）</p>
+          <form id="lead-form">
+            <input id="lead-email" placeholder="メールアドレス" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e5e7eb" required />
+            <div style="margin-top:8px"><button class="btn" type="submit">無料で受け取る</button></div>
+          </form>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <strong>人気記事</strong>
+          <ol id="popular" style="padding-left:18px;margin-top:8px;color:var(--muted)"></ol>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>運営者: あなたの名前（ここにプロフィールを入れて信頼性を高める）</div>
+        <div style="text-align:right;color:var(--muted)">© <span id="year"></span> 備忘録×収益化</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // --- サンプル記事データ ---
+    const posts = [
+      {
+        id: 'p1',
+        title: '確認申請で毎回忘れるチェックリスト（現場用）',
+        date: '2025-09-01',
+        excerpt: '確認申請のときにチェックしておくべき項目を短くまとめた備忘録です。PDF配布あり。',
+        categories: ['チェックリスト','法規'],
+        tags: ['確認申請','チェックリスト','備忘録'],
+        content: `
+<h2>結論（短く）</h2>
+<p>申請前にこれだけは確認してください：書類のコピー、本紙の整合、用途の記載、敷地確認図。</p>
+<h2>チェックリスト</h2>
+<ul>
+<li>建築確認申請書（正本）</li>
+<li>配置図（縮尺1/500）</li>
+<li>立面図、断面図</li>
+<li>確認申請に必要な添付書類リスト</li>
+</ul>
+<h2>補足</h2>
+<p>実際の事例とよくあるミスを以下にまとめます。</p>
+<pre>※ 実際の申請書例は行政の最新様式を参照してください。</pre>
+        `
+      },
+      {
+        id: 'p2',
+        title: 'アーキトレンドで外皮計算を速くする小技',
+        date: '2025-08-20',
+        excerpt: '日々使っている操作で時間短縮できたテクニック集。',
+        categories: ['ツール','効率化'],
+        tags: ['アーキトレンド','時短'],
+        content: `
+<h2>要点</h2>
+<p>テンプレート化とスニペット登録で作業時間が半分になりました。</p>
+<h2>ちょっと便利な操作</h2>
+<ol>
+<li>頻出要素をライブラリ登録</li>
+<li>ショートカットキーの再設定</li>
+<li>外部スクリプトでCSVを吐き出し取り込む</li>
+</ol>
+        `
+      }
+    ];
+
+    // --- 初期表示 ---
+    const postsEl = document.getElementById('posts');
+    const categoryListEl = document.getElementById('category-list');
+    const popularEl = document.getElementById('popular');
+    const articleArea = document.getElementById('article-area');
+
+    function renderList(filterText = ''){
+      postsEl.innerHTML = '';
+      const filtered = posts.filter(p => {
+        if(!filterText) return true;
+        const t = filterText.toLowerCase();
+        return (p.title + p.excerpt + (p.tags||[]).join(' ') + (p.categories||[]).join(' ')).toLowerCase().includes(t);
+      });
+      filtered.sort((a,b) => (new Date(b.date) - new Date(a.date)));
+      filtered.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'post card';
+        div.innerHTML = `
+          <div>
+            <h4 class="post-title"><a href="#" data-id="${p.id}">${escapeHtml(p.title)}</a></h4>
+            <div class="meta">${p.date} ・ ${p.categories.join(' / ')}</div>
+            <div class="excerpt">${escapeHtml(p.excerpt)}</div>
+            <div style="margin-top:8px" class="tags">${(p.tags||[]).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+          </div>`;
+        postsEl.appendChild(div);
+      });
+
+      // 人気記事（単純に最初の3件）
+      popularEl.innerHTML = '';
+      posts.slice(0,3).forEach(p => {
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="#" data-id="${p.id}">${escapeHtml(p.title)}</a>`;
+        popularEl.appendChild(li);
+      });
+    }
+
+    function renderCategories(){
+      const cats = {};
+      posts.forEach(p=> (p.categories||[]).forEach(c=> cats[c]= (cats[c]||0)+1));
+      categoryListEl.innerHTML = Object.keys(cats).map(c => `<a href="#" class="btn-cat" data-cat="${c}" style="text-decoration:none;padding:6px;border-radius:8px;background:#f1f5f9;color:#0f172a;display:inline-block;margin-bottom:6px">${c} (${cats[c]})</a>`).join('');
+    }
+
+    function showArticle(id){
+      const p = posts.find(x=>x.id===id);
+      if(!p) return;
+      articleArea.style.display = 'block';
+      articleArea.innerHTML = `<div class="article"><h2>${escapeHtml(p.title)}</h2><div class="meta">${p.date} ・ ${p.categories.join(' / ')}</div>${p.content}<div style="margin-top:18px"><a class="btn" id="download-pdf">PDFでダウンロード（サンプル）</a> <a class="btn" id="open-aff">関連ツールを見る</a></div></div>`;
+      // Scroll to article
+      articleArea.scrollIntoView({behavior:'smooth'});
+
+      // Download handler (サンプルとして印刷ダイアログを開くだけ)
+      document.getElementById('download-pdf').addEventListener('click', ()=>{
+        window.print();
+      });
+      document.getElementById('open-aff').addEventListener('click', ()=>{
+        alert('ここにアフィリエイトや販売ページへのリンクを設定してください。');
+      });
+    }
+
+    // --- イベント ---
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-id]');
+      if(a){ e.preventDefault(); showArticle(a.getAttribute('data-id')); }
+      const cat = e.target.closest('a[data-cat]');
+      if(cat){ e.preventDefault(); const c = cat.getAttribute('data-cat'); document.getElementById('search').value = c; renderList(c); }
+    });
+
+    document.getElementById('search').addEventListener('input', e=>{
+      renderList(e.target.value);
+    });
+
+    // メールフォーム（実際に送信しないのでサンプル挙動）
+    document.getElementById('lead-form').addEventListener('submit', e=>{
+      e.preventDefault();
+      const email = document.getElementById('lead-email').value;
+      if(!email) return alert('メールアドレスを入力してください');
+      // ここで実際はメール配信サービス（Mailchimp等）へPOSTする想定
+      alert(email + ' に無料資料の送付を予約しました（サンプル）。実運用ではメール配信サービスを連携してください。');
+      document.getElementById('lead-email').value = '';
+    });
+
+    // --- ヘルパー ---
+    function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    // --- 初期レンダリング ---
+    renderList();
+    renderCategories();
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // --- カスタマイズのヒント（コメントとして表示） ---
+    console.log('ヒント: posts 配列に記事を追加してください。AdSenseコードは .ad-slot に差し替え、メールは配信サービスと連携してください。');
+
+  </script>
+</body>
+</html>
